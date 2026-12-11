@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    name: Offline tests (LuaJIT) + integration (Python simulator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # LuaJIT = Lua 5.1, la stessa semantica di DriverWorks. PowerShell (pwsh) e' gia' sul runner.
+      - name: Install LuaJIT
+        run: sudo apt-get update && sudo apt-get install -y luajit
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        shell: pwsh
+        run: ./tools/run_tests.ps1
+
+      - name: Build the .c4z
+        shell: pwsh
+        run: ./tools/build.ps1 -NoBump

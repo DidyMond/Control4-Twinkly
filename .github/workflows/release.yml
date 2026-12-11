@@ -1,0 +1,50 @@
+name: Release
+
+# Pushing a tag v<build> (the build number YYMMDDNNN = the <version> of driver.xml) runs the tests, builds the .c4z
+# and attaches it to a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LuaJIT
+        run: sudo apt-get update && sudo apt-get install -y luajit
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: The tag must match the driver version
+        shell: bash
+        run: |
+          version=$(grep -oP '(?<=<version>)[0-9]+(?=</version>)' src/driver.xml)
+          if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match the driver version v$version" >&2
+            exit 1
+          fi
+
+      - name: Run tests
+        shell: pwsh
+        run: ./tools/run_tests.ps1
+
+      - name: Build the .c4z
+        shell: pwsh
+        run: ./tools/build.ps1 -NoBump
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # release notes = the CHANGELOG section of this version
+          awk -v v="${GITHUB_REF_NAME#v}" 'index($0, "## [" v "]") == 1 {f=1; next} index($0, "## [") == 1 {f=0} f' CHANGELOG.md > notes.md
+          gh release create "${GITHUB_REF_NAME}" releases/control4_twinkly.c4z \
+            --title "Control4-Twinkly ${GITHUB_REF_NAME}" \
+            --notes-file notes.md

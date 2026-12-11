@@ -1,0 +1,416 @@
+<devicedata>
+	<name>Twinkly</name>
+	<model>Twinkly lights (local REST API)</model>
+	<creator>Davide Dimo</creator>
+	<created>11/30/2026 10:00 AM</created>
+	<modified>11/30/2026 10:00 AM</modified>
+	<manufacturer>Twinkly</manufacturer>
+	<version>261211002</version>
+	<minimum_os_version>3.3.0</minimum_os_version>
+	<control>lua_gen</control>
+	<controlmethod>ip</controlmethod>
+	<driver>DriverWorks</driver>
+	<copyright>Copyright 2026 Davide Dimo. Released under the MIT License. Unofficial: not affiliated with Twinkly/LEDWORKS or Control4.</copyright>
+	<config>
+		<properties>
+			<property>
+				<name>-DriverInformation</name>
+				<type>LABEL</type>
+				<default>Driver Information</default>
+			</property>
+			<property>
+				<name>Driver Version</name>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default>261211002</default>
+			</property>
+			<property>
+				<name>-Connection</name>
+				<type>LABEL</type>
+				<default>Connection</default>
+			</property>
+			<property>
+				<name>IP Address</name>
+				<description>IP address of the Twinkly. If the router gives it a new address the driver looks for it again by its MAC (see Auto Find IP); the action Find Twinkly can also fill it in</description>
+				<type>STRING</type>
+				<readonly>false</readonly>
+				<default></default>
+			</property>
+			<property>
+				<name>Auto Find IP</name>
+				<description>Yes: when the Twinkly stops answering, the driver looks for the same Twinkly (same MAC) on the local /24 network - a UDP discovery first, then a read-only scan of the addresses .1-.254 - and updates IP Address. It searches at growing intervals (now, 5, 15, 30, 60 minutes) and then stops, so a Twinkly that is switched off or put away (end of the season) does not make the driver scan the network for months. After 2 hours without any answer the driver also stops reconnecting, so nothing is sent on the network, whatever the light commands (scenes, voice, routines): it resumes only with Find Twinkly (action, or the button in the light's Extras tab), Reconnect, Refresh Status or a new IP Address. No: never searches</description>
+				<type>LIST</type>
+				<readonly>false</readonly>
+				<default>Yes</default>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+			</property>
+			<property>
+				<name>Discovered Devices</name>
+				<description>Result of the last Find Twinkly action when the driver had no known Twinkly to look for (name and address of each Twinkly found)</description>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default></default>
+			</property>
+			<property>
+				<name>Port</name>
+				<description>HTTP port of the Twinkly API. Leave at 80 unless you are testing with the simulator</description>
+				<type>RANGED_INTEGER</type>
+				<minimum>1</minimum>
+				<maximum>65535</maximum>
+				<readonly>false</readonly>
+				<default>80</default>
+			</property>
+			<property>
+				<name>Poll Interval</name>
+				<description>Seconds between status reads (3 to 300)</description>
+				<type>RANGED_INTEGER</type>
+				<minimum>3</minimum>
+				<maximum>300</maximum>
+				<readonly>false</readonly>
+				<default>10</default>
+			</property>
+			<property>
+				<name>Ramp Emulation</name>
+				<description>The Twinkly has no brightness ramp. On: transitions of 1 second or more (Programming, Scenes) are emulated in steps. Off: brightness always changes instantly</description>
+				<type>LIST</type>
+				<readonly>false</readonly>
+				<default>On</default>
+				<items>
+					<item>On</item>
+					<item>Off</item>
+				</items>
+			</property>
+			<property>
+				<name>Turn On Behavior</name>
+				<description>Control4 sends its default On colour together with every turn-on. Restore Last State: the colour is ignored and the Twinkly resumes what it was doing (movie, effect or colour). Apply Control4 On Color: the colour is applied, which switches the Twinkly to a static colour</description>
+				<type>LIST</type>
+				<readonly>false</readonly>
+				<default>Restore Last State</default>
+				<items>
+					<item>Restore Last State</item>
+					<item>Apply Control4 On Color</item>
+				</items>
+			</property>
+			<property>
+				<name>Color Fallback</name>
+				<description>Only for firmware older than 2.7.1 (no native colour). On: colours are shown by uploading a one-frame movie, which REPLACES the movie stored in the legacy slot. Not verified on real hardware. Leave Off unless you need colour on an old Twinkly</description>
+				<type>LIST</type>
+				<readonly>false</readonly>
+				<default>Off</default>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+			</property>
+			<property>
+				<name>-Effects</name>
+				<type>LABEL</type>
+				<default>Effects</default>
+			</property>
+			<property>
+				<name>Effect</name>
+				<description>Movies saved on the Twinkly (the favourites saved from the Twinkly app, with their own names) and the built-in effects (Effect N). Choose one to play it; it shows the one currently playing. Movies added with the app appear after a short while, or use the Refresh Effects action</description>
+				<type>DYNAMIC_LIST</type>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Show Built-in Effects</name>
+				<description>The Twinkly API gives no names for the factory effects, so they are listed as Effect 1, Effect 2... Set to No to list only your saved movies</description>
+				<type>LIST</type>
+				<readonly>false</readonly>
+				<default>Yes</default>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+			</property>
+			<property>
+				<name>Movie On Turn On</name>
+				<description>Keep Current: turning on resumes what the Twinkly was doing. Next Saved Movie / Random Saved Movie: every turn on plays a different one of the movies saved on the Twinkly (the favourites with a name), never a built-in effect</description>
+				<type>LIST</type>
+				<readonly>false</readonly>
+				<default>Keep Current</default>
+				<items>
+					<item>Keep Current</item>
+					<item>Next Saved Movie</item>
+					<item>Random Saved Movie</item>
+				</items>
+			</property>
+			<property>
+				<name>Connection Status</name>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default>Offline</default>
+			</property>
+			<property>
+				<name>-Device</name>
+				<type>LABEL</type>
+				<default>Device</default>
+			</property>
+			<property>
+				<name>Device Name</name>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default></default>
+			</property>
+			<property>
+				<name>Model</name>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default></default>
+			</property>
+			<property>
+				<name>Firmware</name>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default></default>
+			</property>
+			<property>
+				<name>Generation</name>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default></default>
+			</property>
+			<property>
+				<name>LED Count</name>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default></default>
+			</property>
+			<property>
+				<name>LED Profile</name>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default></default>
+			</property>
+			<property>
+				<name>Device Timer</name>
+				<description>The Twinkly's own on/off timer. If it is active the lights switch by themselves: disable it in the Twinkly app and use Composer programming instead</description>
+				<type>STRING</type>
+				<readonly>true</readonly>
+				<default></default>
+			</property>
+			<property>
+				<name>-Logging</name>
+				<type>LABEL</type>
+				<default>Logging</default>
+			</property>
+			<property>
+				<name>Log Level</name>
+				<type>LIST</type>
+				<readonly>false</readonly>
+				<default>3 - Info</default>
+				<items>
+					<item>0 - Alert</item>
+					<item>1 - Error</item>
+					<item>2 - Warning</item>
+					<item>3 - Info</item>
+					<item>4 - Trace</item>
+					<item>5 - Debug</item>
+				</items>
+			</property>
+			<property>
+				<name>Log Mode</name>
+				<type>LIST</type>
+				<readonly>false</readonly>
+				<default>Off</default>
+				<items>
+					<item>Off</item>
+					<item>Print</item>
+					<item>Log</item>
+					<item>Print and Log</item>
+				</items>
+			</property>
+		</properties>
+		<script file="driver.lua" encryption="0"></script>
+		<actions>
+			<action>
+				<name>Refresh Status</name>
+				<command>REFRESH_STATUS</command>
+			</action>
+			<action>
+				<name>Find Twinkly</name>
+				<command>FIND_TWINKLY</command>
+			</action>
+			<action>
+				<name>Reconnect</name>
+				<command>RECONNECT</command>
+			</action>
+			<action>
+				<name>Dump State To Log</name>
+				<command>DUMP_STATE</command>
+			</action>
+			<action>
+				<name>Refresh Effects</name>
+				<command>REFRESH_EFFECTS</command>
+			</action>
+			<action>
+				<name>Resend Extras</name>
+				<command>RESEND_EXTRAS</command>
+			</action>
+			<action>
+				<name>Dump Extras To Log</name>
+				<command>DUMP_EXTRAS</command>
+			</action>
+			<action>
+				<name>Next Effect</name>
+				<command>NEXT_EFFECT</command>
+			</action>
+			<action>
+				<name>Previous Effect</name>
+				<command>PREVIOUS_EFFECT</command>
+			</action>
+		</actions>
+		<commands>
+			<command>
+				<name>RAMP_BRIGHTNESS</name>
+				<description>Ramp the brightness to a level over a number of seconds (emulated in steps: the Twinkly has no ramp). Level 0 ramps down and turns off</description>
+				<params>
+					<param>
+						<name>Level</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>0</minimum>
+						<maximum>100</maximum>
+						<default>100</default>
+					</param>
+					<param>
+						<name>Seconds</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>1</minimum>
+						<maximum>300</maximum>
+						<default>5</default>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Select Effect</name>
+				<description>Play PARAM1 on NAME (a movie saved on the Twinkly or a built-in effect)</description>
+				<params>
+					<param>
+						<name>Effect</name>
+						<type>DYNAMIC_LIST</type>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Select Effect By ID</name>
+				<description>Play the entry with id PARAM1 on NAME (a unique id, or movie:N / effect:N, N = id on the Twinkly)</description>
+				<params>
+					<param>
+						<name>ID</name>
+						<type>STRING</type>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Next Movie</name>
+				<description>Play the next saved movie of NAME (built-in effects are skipped; wraps around)</description>
+			</command>
+			<command>
+				<name>Previous Movie</name>
+				<description>Play the previous saved movie of NAME (built-in effects are skipped; wraps around)</description>
+			</command>
+			<command>
+				<name>Random Movie</name>
+				<description>Play a random saved movie of NAME, different from the current one</description>
+			</command>
+			<command>
+				<name>Next Effect</name>
+				<description>Play the next entry of the effects list (wraps around)</description>
+			</command>
+			<command>
+				<name>Previous Effect</name>
+				<description>Play the previous entry of the effects list (wraps around)</description>
+			</command>
+			<command>
+				<name>Set Mode</name>
+				<description>Set the mode of NAME to PARAM1</description>
+				<params>
+					<param>
+						<name>Mode</name>
+						<type>LIST</type>
+						<items>
+							<item>Off</item>
+							<item>Color</item>
+							<item>Effect</item>
+							<item>Movie</item>
+							<item>Playlist</item>
+							<item>Demo</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Refresh Effects</name>
+				<description>Read the movies and effects from the Twinkly again</description>
+			</command>
+			<command>
+				<name>Disable Device Timer</name>
+				<description>Turns off the Twinkly's own on/off timer (it switches the lights by itself). Changes a setting of the Twinkly: it can be set again from the Twinkly app</description>
+			</command>
+		</commands>
+		<documentation file="www/documentation.rtf">Twinkly - Unofficial Control4 driver for Twinkly lights (local REST API, no cloud).
+SETUP: 1) set IP Address (or run the action Find Twinkly); 2) Connection Status must turn to Online. If the Twinkly changes address the driver finds it again (Auto Find IP).
+Full guide (IT/EN): www/documentation.rtf and https://github.com/DidyMond/Control4-Twinkly</documentation>
+		<identify_text>Unofficial Twinkly driver (local REST API). Set the IP Address property.</identify_text>
+	</config>
+	<proxies qty="1">
+		<proxy proxybindingid="5001" name="Twinkly">light_v2</proxy>
+	</proxies>
+	<capabilities>
+		<driver_name>control4_twinkly</driver_name>
+		<dimmer>true</dimmer>
+		<on_off>true</on_off>
+		<has_extras>true</has_extras>
+		<supports_target>true</supports_target>
+		<reduced_als_support>true</reduced_als_support>
+		<set_level>true</set_level>
+		<ramp_level>true</ramp_level>
+		<supports_color>true</supports_color>
+		<supports_color_correlated_temperature>false</supports_color_correlated_temperature>
+		<brightness_rate_min>0</brightness_rate_min>
+		<brightness_rate_max>30000</brightness_rate_max>
+		<click_rate_min>0</click_rate_min>
+		<click_rate_max>30000</click_rate_max>
+		<color_rate_behavior>0</color_rate_behavior>
+		<color_rate_min>0</color_rate_min>
+		<color_rate_max>0</color_rate_max>
+	</capabilities>
+	<connections>
+		<connection>
+			<id>5001</id>
+			<facing>6</facing>
+			<connectionname>Twinkly</connectionname>
+			<type>2</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>LIGHT_V2</classname>
+				</class>
+			</classes>
+		</connection>
+	</connections>
+	<events>
+		<event>
+			<id>1</id>
+			<name>Effect Changed</name>
+			<description>The movie or effect playing on the Twinkly changed (the name is in the variable CURRENT_EFFECT_NAME)</description>
+		</event>
+		<event>
+			<id>2</id>
+			<name>Device Online</name>
+			<description>The Twinkly became reachable</description>
+		</event>
+		<event>
+			<id>3</id>
+			<name>Device Offline</name>
+			<description>The Twinkly is not reachable</description>
+		</event>
+	</events>
+</devicedata>

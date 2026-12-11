@@ -1,0 +1,37 @@
+{\rtf1\ansi\ansicpg1252\uc1\deff0{\fonttbl{\f0\fswiss\fcharset0 Arial;}}
+\viewkind4
+\pard\lang1040\fs20 \b\fs24 Twinkly - Driver Control4 non ufficiale\b0\fs20\par\par
+\par\b DESCRIZIONE\b0\par
+Controlla le luci Twinkly in locale (HTTP sulla LAN, nessun cloud) con un proxy Light V2: accensione/spegnimento, luminosita' (con rampa emulata), colore pieno (firmware Twinkly 2.7.1 o successivo), movies ed effetti, scene e Advanced Lighting.\par
+\par\b CONFIGURAZIONE\b0\par
+1) Imposta la proprieta' IP Address, oppure lasciala vuota e lancia l'azione Find Twinkly. Connection Status deve passare a Online.\par
+2) Il driver compare come luce: usalo da Navigator, Programming, Scenes e Advanced Lighting.\par
+3) Se il Twinkly cambia indirizzo il driver lo ritrova da solo (proprieta' Auto Find IP, con pausa dopo cinque ricerche a vuoto): non serve una prenotazione DHCP.\par
+4) Se togli l'albero per mesi il driver tace da solo: dopo 2 ore senza risposta smette di riconnettersi e i comandi alla luce (scene, voce, routine) non lo svegliano: riparte con il pulsante Find Twinkly della scheda Extras (o l'azione), con Reconnect o Refresh Status.\par
+\par\b MOVIES ED EFFETTI\b0\par
+- La proprieta' Effect elenca i movies salvati sul Twinkly e gli effetti di fabbrica (Effect N). Nell'app Control4 la scheda Extras si apre con la pressione prolungata sull'icona della lampadina.\par
+- Comandi di programmazione: Next Movie, Previous Movie, Random Movie (solo i movies salvati), Select Effect, Set Mode, RAMP_BRIGHTNESS.\par
+- La proprieta' Movie On Turn On fa partire a ogni accensione un movie salvato diverso.\par
+\par\b NOTE\b0\par
+- L'API Twinkly non e' ufficiale e puo' cambiare con i firmware.\par
+- Se il timer interno del Twinkly e' attivo (proprieta' Device Timer) le luci si accendono e spengono da sole: disattivalo nell'app Twinkly (o con il comando Disable Device Timer) e usa la programmazione di Composer.\par
+- L'app Twinkly e questo driver non possono usare lo stesso token: se li usi insieme, il driver si mette in pausa (Connection Status: Contention) invece di litigare con l'app.\par
+- Per le segnalazioni imposta Log Level 4 - Trace e Log Mode Print and Log: il token non finisce mai nei log.\par
+\par\pard\lang1033 \b\fs24 Twinkly - Unofficial Control4 driver\b0\fs20\par\par
+\par\b DESCRIPTION\b0\par
+Local control (LAN HTTP, no cloud) of Twinkly lights through a Light V2 proxy: on/off, brightness (with an emulated ramp), full colour (Twinkly firmware 2.7.1 or later), movies and effects, scenes and Advanced Lighting.\par
+\par\b SETUP\b0\par
+1) Set the IP Address property, or leave it empty and run the Find Twinkly action. Connection Status must turn to Online.\par
+2) The driver appears as a light: use it from Navigators, Programming, Scenes and Advanced Lighting.\par
+3) If the Twinkly changes address the driver finds it again by itself (Auto Find IP property, paused after five fruitless searches): no DHCP reservation needed.\par
+4) If you put the tree away for months the driver goes quiet by itself: after 2 hours without an answer it stops reconnecting and light commands (scenes, voice, routines) do not wake it: it resumes with the Find Twinkly button in the Extras tab (or the action), Reconnect or Refresh Status.\par
+\par\b MOVIES AND EFFECTS\b0\par
+- The Effect property lists the movies saved on the Twinkly and the built-in effects (Effect N). In the Control4 app the Extras tab opens with a long press on the light bulb icon.\par
+- Programming commands: Next Movie, Previous Movie, Random Movie (saved movies only), Select Effect, Set Mode, RAMP_BRIGHTNESS.\par
+- The Movie On Turn On property plays a different saved movie at every turn on.\par
+\par\b NOTES\b0\par
+- The Twinkly API is unofficial and may change with firmware updates.\par
+- If the Twinkly's own timer is active (Device Timer property) the lights switch by themselves: disable it in the Twinkly app (or with the Disable Device Timer command) and use Composer programming instead.\par
+- The Twinkly app and this driver cannot share the same token: used together, the driver pauses (Connection Status: Contention) instead of fighting the app.\par
+- For bug reports set Log Level 4 - Trace and Log Mode Print and Log: the token is never written to the logs.\par
+}
