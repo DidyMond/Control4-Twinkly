@@ -79,6 +79,10 @@ The token is held by one client at a time: logging in from the Twinkly app inval
   the light is off is kept and applied on the next turn on; it never turns the light on.
 - **Turn On Behavior**: a Navigator tap sends brightness, the default On colour, again colour, brightness. With *Restore Last
   State* the colour of that sequence (a 2 s window) is ignored so the Twinkly resumes its movie/effect.
+- **On while already on** ("turn on all the lights"): the driver reads the real state before acting, because the known one can
+  be up to one poll old. If the light is on, nothing is written (only a light at brightness 0 gets a visible level back); if it
+  was switched off elsewhere, the normal turn on runs. The opposite case is not checked: a light switched on elsewhere since
+  the last poll is still off for the driver, so On runs the turn-on sequence.
 - **Colour page Cancel**: the app re-sends the colour it had when the page opened. A target equal (xy within 0.002) to the
   colour already shown, while the Twinkly is not in Colour mode, is ignored.
 - **Turn-off sequence**: a scene with brightness 0 and colour enabled sends `SET_BRIGHTNESS_TARGET 0` immediately followed by

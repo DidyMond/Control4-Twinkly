@@ -5,7 +5,7 @@
 	<created>11/30/2026 10:00 AM</created>
 	<modified>11/30/2026 10:00 AM</modified>
 	<manufacturer>Twinkly</manufacturer>
-	<version>261211002</version>
+	<version>261226001</version>
 	<minimum_os_version>3.3.0</minimum_os_version>
 	<control>lua_gen</control>
 	<controlmethod>ip</controlmethod>
@@ -22,7 +22,7 @@
 				<name>Driver Version</name>
 				<type>STRING</type>
 				<readonly>true</readonly>
-				<default>261211002</default>
+				<default>261226001</default>
 			</property>
 			<property>
 				<name>-Connection</name>
@@ -129,7 +129,7 @@
 			</property>
 			<property>
 				<name>Movie On Turn On</name>
-				<description>Keep Current: turning on resumes what the Twinkly was doing. Next Saved Movie / Random Saved Movie: every turn on plays a different one of the movies saved on the Twinkly (the favourites with a name), never a built-in effect</description>
+				<description>Keep Current: turning on resumes what the Twinkly was doing. Next Saved Movie / Random Saved Movie: every turn on plays a different one of the movies saved on the Twinkly (the favourites with a name), never a built-in effect. An On command while the light is already on changes nothing</description>
 				<type>LIST</type>
 				<readonly>false</readonly>
 				<default>Keep Current</default>

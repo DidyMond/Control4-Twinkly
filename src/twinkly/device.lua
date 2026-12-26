@@ -928,7 +928,27 @@ function M:turn_on()
 	end
 	-- Livello da cui ripartire: quello ricordato da una rampa verso lo spegnimento; altrimenti, se la
 	-- luminosita' e' a 0 ("acceso ma buio"), un livello visibile
-	self:write_resume_level(restore)
+	if not self.state.on then
+		self:write_resume_level(restore)
+		return true
+	end
+	-- Gia' accesa ("accendi tutte le luci"): un On non deve cambiare movie, playlist, effetto o colore. Lo stato noto
+	-- puo' pero' essere vecchio (spenta dall'app dopo l'ultima lettura): decide quello vero, letto adesso.
+	self:read_state(1, "mode", function(ok, res)
+		if not ok then return command_failed(self, "turn on", res or { kind = "app_error" }) end
+		if self.off_window then return end      -- nel frattempo e' arrivato uno spegnimento: vince lui
+		if not self.state.on then return self:write_resume_level(restore) end
+		log.debug(TAG, "turn on: the light is already on, nothing to change")
+		-- accesa ma buia (0, oppure l'1 % lasciato da una rampa verso lo spegnimento): torna visibile
+		local level = self.state.brightness or 100
+		if level < 1 or (level == 1 and self.resume_brightness) then
+			return self:write_resume_level(function()
+				notify_state(self, false)
+				self:schedule_confirm()
+			end)
+		end
+		notify_state(self, false)
+	end)
 	return true
 end
 
