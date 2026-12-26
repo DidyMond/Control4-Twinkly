@@ -332,6 +332,16 @@ class TestGallery(IntegrationBase):
         self.assertEqual(self.sim.state.mode, "movie")
         self.assertNoSecrets()
 
+    def test_on_while_already_on_does_not_change_the_movie(self):
+        self.boot()
+        self.bridge.set_property("Movie On Turn On", "Next Saved Movie")
+        for command in ("ON", "DYNAMIC_ON"):
+            self.bridge.proxy(command)
+            self.assertEqual((self.sim.state.mode, self.sim.state.movie_id), ("movie", 0))
+        self.sim.state.mode = "off"   # spenta dall'app: il driver non lo sa ancora, l'On deve accendere
+        self.bridge.proxy("ON")
+        self.assertEqual((self.sim.state.mode, self.sim.state.movie_id), ("movie", 1))
+
     def test_choosing_in_the_effect_property_plays_it(self):
         self.boot()
         self.bridge.set_property("Effect", "Snow")

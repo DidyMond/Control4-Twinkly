@@ -483,4 +483,102 @@ t.test("un colore scelto a luce spenta ha la precedenza sulla rotazione", functi
 	t.eq(rig.stub.mode, "color")
 end)
 
+-- ---------------- On a luce gia' accesa (issue #2) ----------------
+-- "Accendi tutte le luci" manda On anche a una luce accesa: non deve cambiare nulla.
+local function on_while_on(rig, command)
+	rig.stub.posts = {}
+	rig.light:handle(command or "ON", {})
+	rig.env.advance(5000)
+end
+
+t.test("On a luce gia' accesa: nessuna scrittura, qualunque sia Movie On Turn On", function()
+	for _, setting in ipairs({ "Next Saved Movie", "Random Saved Movie", "Keep Current" }) do
+		for _, command in ipairs({ "ON", "DYNAMIC_ON" }) do
+			local rig = started()
+			rig.device.effects:set_turn_on_movie(setting)
+			on_while_on(rig, command)
+			t.same(posts(rig), {})
+			t.eq(rig.stub.movie.name, "Rotor")
+			t.eq(rig.stub.mode, "movie")
+		end
+	end
+end)
+
+t.test("On a luce gia' accesa: playlist, effetto e colore restano quelli in corso", function()
+	for _, mode in ipairs({ "playlist", "effect", "color" }) do
+		local rig = started()
+		rig.device.effects:set_turn_on_movie("Next Saved Movie")
+		rig.stub.mode = mode           -- cambiato dall'app Twinkly, il driver non lo ha ancora letto
+		on_while_on(rig)
+		t.same(posts(rig), {})
+		t.eq(rig.stub.mode, mode)
+	end
+end)
+
+t.test("On con la luce spenta dall'app dopo l'ultima lettura: si accende davvero", function()
+	local rig = started()
+	rig.device.effects:set_turn_on_movie("Next Saved Movie")
+	rig.stub.mode = "off"
+	t.truthy(rig.device.state.on)      -- per il driver e' ancora accesa
+	on_while_on(rig)
+	t.eq(rig.stub.mode, "movie")
+	t.eq(rig.stub.movie.name, "Snow")
+end)
+
+t.test("On con la luce accesa ma a luminosita' 0: torna visibile senza cambiare movie", function()
+	local rig = started()
+	rig.device.effects:set_turn_on_movie("Next Saved Movie")
+	rig.stub.brightness = 0
+	on_while_on(rig)
+	t.same(posts(rig), { "led/out/brightness" })
+	t.truthy(rig.stub.brightness > 0)
+	t.eq(rig.stub.movie.name, "Rotor")
+end)
+
+t.test("On a luce accesa: il livello scelto dall'app non torna a quello ricordato da una rampa", function()
+	local rig = started()
+	rig.light:handle("SET_BRIGHTNESS_TARGET", { LIGHT_BRIGHTNESS_TARGET = "0", RATE = "2000" })
+	rig.env.advance(10000)
+	t.eq(rig.stub.mode, "off")
+	t.truthy(rig.device.resume_brightness)
+	rig.stub.mode = "movie"            -- riaccesa dall'app, al 30 %
+	rig.stub.brightness = 30
+	rig.env.advance(15000)             -- il polling se ne accorge
+	t.truthy(rig.device.state.on)
+	on_while_on(rig)
+	t.same(posts(rig), {})
+	t.eq(rig.stub.brightness, 30)
+end)
+
+t.test("Off e On ravvicinati: vince l'ultimo comando", function()
+	local rig = started()
+	rig.light:handle("OFF", {})
+	rig.light:handle("ON", {})
+	rig.env.advance(5000)
+	t.eq(rig.stub.mode, "movie")
+	rig.light:handle("ON", {})
+	rig.light:handle("OFF", {})
+	rig.env.advance(5000)
+	t.eq(rig.stub.mode, "off")
+	-- spenta dall'app: la lettura dell'On trova "off", ma nel frattempo e' arrivato un Off
+	rig = started()
+	rig.stub.mode = "off"
+	rig.light:handle("ON", {})
+	rig.light:handle("OFF", {})
+	rig.env.advance(5000)
+	t.eq(rig.stub.mode, "off")
+end)
+
+t.test("On a luce accesa su firmware senza summary: stesso comportamento", function()
+	local rig = started()
+	rig.device.caps.summary = false
+	rig.device.effects:set_turn_on_movie("Next Saved Movie")
+	on_while_on(rig)
+	t.same(posts(rig), {})
+	rig.stub.mode = "off"
+	on_while_on(rig)
+	t.eq(rig.stub.mode, "movie")
+	t.eq(rig.stub.movie.name, "Snow")
+end)
+
 t.finish()

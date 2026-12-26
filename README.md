@@ -31,7 +31,8 @@ driver = un dispositivo. Provato su un Twinkly RGBW da 500 LED (firmware 2.11.0)
   effetti di fabbrica (*Effect N*: l'API non ne dà i nomi). Si scelgono dalla proprietà, dalla scheda **Extras** del
   Navigator o dai comandi di programmazione.
 - **Solo i tuoi movies**: *Next Movie*, *Previous Movie* e *Random Movie* scorrono soltanto i movies salvati. La proprietà
-  **Movie On Turn On** fa partire a ogni accensione il movie successivo (o uno a caso), con una sola scrittura.
+  **Movie On Turn On** fa partire a ogni accensione il movie successivo (o uno a caso), con una sola scrittura. Un comando On a
+  luce già accesa ("accendi tutte le luci") non cambia nulla.
 - **Extras del Navigator**: sezione *Mode* (Movie / Playlist / Color) e sezione *Effects* (elenco, Previous, Next, Refresh) e sezione *Connection* con il pulsante **Find Twinkly** (sempre presente, anche con l'albero offline).
   Nell'app Control4 si apre con la **pressione prolungata sull'icona della lampadina**.
 - **Eventi** *Effect Changed*, *Device Online*, *Device Offline*; variabili `ONLINE`, `LED_MODE`, `NUMBER_OF_LEDS`,
@@ -125,7 +126,8 @@ RGBW 500-LED Twinkly (firmware 2.11.0) with Control4 OS 3.4.3.
   and the built-in effects (*Effect N*: the API gives no names). Pick one from the property, from the Navigator **Extras**
   tab or with programming commands.
 - **Your movies only**: *Next Movie*, *Previous Movie* and *Random Movie* cycle only the saved movies. The **Movie On Turn
-  On** property plays the next (or a random) saved movie at every turn on, with a single write.
+  On** property plays the next (or a random) saved movie at every turn on, with a single write. An On command while the
+  light is already on ("turn on all the lights") changes nothing.
 - **Navigator Extras**: a *Mode* section (Movie / Playlist / Color) and an *Effects* section (list, Previous, Next,
   Refresh), plus a *Connection* section with a **Find Twinkly** button (always there, even with the tree offline). In the Control4 app, **long-press the light bulb icon** to open it.
 - **Events** *Effect Changed*, *Device Online*, *Device Offline*; variables `ONLINE`, `LED_MODE`, `NUMBER_OF_LEDS`,

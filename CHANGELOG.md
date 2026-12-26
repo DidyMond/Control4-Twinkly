@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 `v<build>`, where `<build>` is the build number `YYMMDDNNN`: it is the `<version>` of the driver, so a
 release, its `.c4z` file and the *Driver Version* shown in Composer carry the same number.
 
+## [261226001] - 2026-12-26
+
+### Fixed
+- An On command sent while the light is already on (for example "Alexa, turn on all the lights") no longer changes what is
+  playing: movie, playlist, effect and colour stay as they are. Before, *Movie On Turn On* started another movie
+  ([#2](https://github.com/DidyMond/Control4-Twinkly/issues/2)).
+
 ## [261211002] - 2026-12-11
 
 First release. Local (LAN-only, no cloud) control of Twinkly lights as a Control4 `light_v2` light. Tested on an RGBW
