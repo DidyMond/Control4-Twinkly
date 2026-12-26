@@ -1,0 +1,76 @@
+name: Bug report
+description: Something in the driver does not work as expected / Qualcosa nel driver non funziona come previsto
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Italian. / Puoi scrivere in italiano o in inglese.
+
+        Issues are public: remove IP and MAC addresses, names and anything personal from text, logs and screenshots.
+        Le issue sono pubbliche: togli indirizzi IP e MAC, nomi e dati personali da testo, log e schermate.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Problema
+      description: What happens, and what you expected instead. / Cosa succede e cosa ti aspettavi.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Come riprodurlo
+      description: |
+        Say where the command came from: Navigator, programming, scene, voice assistant, Twinkly app.
+        Indica da dove parte il comando: Navigator, programmazione, scena, assistente vocale, app Twinkly.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: input
+    id: driver_version
+    attributes:
+      label: Driver version / Versione del driver
+      description: Property *Driver Version* in Composer Pro. / Proprietà *Driver Version* in Composer Pro.
+      placeholder: "261211002"
+    validations:
+      required: true
+
+  - type: input
+    id: control4_os
+    attributes:
+      label: Control4 OS
+      placeholder: "3.4.3"
+    validations:
+      required: true
+
+  - type: input
+    id: twinkly
+    attributes:
+      label: Twinkly model and firmware / Modello e firmware del Twinkly
+      description: Properties *Model*, *Firmware*, *LED Count* and *LED Profile*. / Proprietà *Model*, *Firmware*, *LED Count* e *LED Profile*.
+      placeholder: "TWS500SPP1, 2.11.0, 500, RGBW"
+    validations:
+      required: true
+
+  - type: textarea
+    id: properties
+    attributes:
+      label: Changed properties / Proprietà modificate
+      description: |
+        Driver properties that are not at their default value (for example *Turn On Behavior*, *Movie On Turn On*).
+        Proprietà del driver diverse dal valore predefinito (per esempio *Turn On Behavior*, *Movie On Turn On*).
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log
+      description: |
+        Set *Log Level* to *4 - Trace* and *Log Mode* to *Print and Log*, reproduce the problem, then run the action *Dump State To Log*. The driver masks the Twinkly token, not the addresses.
+        Imposta *Log Level* su *4 - Trace* e *Log Mode* su *Print and Log*, riproduci il problema, poi lancia l'azione *Dump State To Log*. Il driver oscura il token del Twinkly, non gli indirizzi.
+      render: text

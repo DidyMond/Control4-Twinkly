@@ -6,7 +6,7 @@ senza cloud e senza driver cifrati.
 ## Prima di iniziare
 
 1. Leggi [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): moduli, API Twinkly usate, comportamenti voluti, cosa non è verificato.
-2. Apri una issue prima di una modifica grande o di una nuova feature, per concordarla.
+2. Apri una issue prima di una modifica grande o di una nuova feature, per concordarla. Per un bug usa il modello *Bug report*.
 3. Lingua: **italiano tecnico** per i commenti nel codice; documenti in italiano o inglese; **inglese** per tutto ciò che Control4 vede
    (proprietà, comandi, azioni, eventi), per i messaggi di log, il codice e gli identificatori.
 
